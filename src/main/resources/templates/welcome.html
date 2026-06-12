@@ -4,7 +4,32 @@
 
   <body>
 
-    <h2 th:text="#{welcome}">Welcome</h2>
+    <h2>Today's Appointments</h2>
+
+    <div th:if="${not #lists.isEmpty(appointments)}">
+      <table id="appointments" class="table table-striped">
+        <thead>
+          <tr>
+            <th>Pet Name</th>
+            <th>Owner</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="appt : ${appointments}">
+            <td th:text="${appt.petName}"></td>
+            <td th:text="${appt.ownerName}"></td>
+            <td th:text="${appt.description}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(appointments)}" class="text-center" style="padding: 40px 0;">
+      <h3>No appointments scheduled for today</h3>
+      <p class="text-muted">Enjoy your free day! All pets are resting happily.</p>
+    </div>
+
     <div class="row">
         <div class="col-md-12">
           <img class="img-responsive" src="../static/resources/images/pets.png" th:src="@{/resources/images/pets.png}"/>

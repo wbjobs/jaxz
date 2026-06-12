@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.visit;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
@@ -42,5 +43,7 @@ public interface VisitRepository extends Repository<Visit, Integer> {
 	void save(Visit visit) throws DataAccessException;
 
 	List<Visit> findByPetId(Integer petId);
+
+	List<Visit> findByDate(LocalDate date);
 
 }

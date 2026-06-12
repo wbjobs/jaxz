@@ -16,15 +16,57 @@
 
 package org.springframework.samples.petclinic.system;
 
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.Pet;
+import org.springframework.samples.petclinic.owner.PetRepository;
+import org.springframework.samples.petclinic.visit.Visit;
+import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.ModelAndView;
 
 @Controller
 class WelcomeController {
 
+	private final VisitRepository visits;
+
+	private final PetRepository pets;
+
+	public WelcomeController(VisitRepository visits, PetRepository pets) {
+		this.visits = visits;
+		this.pets = pets;
+	}
+
 	@GetMapping("/")
-	public String welcome() {
-		return "welcome";
+	public ModelAndView welcome() {
+		List<Visit> todayVisits = this.visits.findByDate(LocalDate.now());
+
+		List<Map<String, String>> appointments = todayVisits.stream().map(visit -> {
+			Map<String, String> row = new HashMap<>();
+			Pet pet = this.pets.findById(visit.getPetId());
+			if (pet != null) {
+				row.put("petName", pet.getName());
+				Owner owner = pet.getOwner();
+				row.put("ownerName", owner != null ? owner.getFirstName() + " " + owner.getLastName() : "");
+			}
+			else {
+				row.put("petName", "");
+				row.put("ownerName", "");
+			}
+			row.put("description", visit.getDescription() != null ? visit.getDescription() : "");
+			return row;
+		}).sorted(Comparator.comparing(row -> row.getOrDefault("petName", ""))).collect(Collectors.toList());
+
+		ModelAndView mav = new ModelAndView("welcome");
+		mav.addObject("appointments", appointments);
+		return mav;
 	}
 
 }
