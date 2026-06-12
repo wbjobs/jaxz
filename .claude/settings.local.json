@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew test:*)",
+      "Bash(ls \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-4\\\\qwen-bench-jaxz-4-qwen-20260612-183935\"/*.xml \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-4\\\\qwen-bench-jaxz-4-qwen-20260612-183935\"/*.gradle \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-4\\\\qwen-bench-jaxz-4-qwen-20260612-183935\"/mvnw* \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-4\\\\qwen-bench-jaxz-4-qwen-20260612-183935\"/gradlew*)",
+      "Bash(cmd.exe /c \"mvnw.cmd test -pl . -Dtest=PetControllerTests -q\")",
+      "Bash(cmd.exe /c \"mvnw.cmd test -Dtest=PetControllerTests 2>&1\")",
+      "Bash(\"./mvnw.cmd\" test:*)",
+      "Bash(mvn test:*)",
+      "Bash(mvn spring-javaformat:apply)",
+      "Bash(mvn surefire:test -Dtest=PetControllerTests -DfailIfNoTests=false)",
+      "Bash(mvn compiler:compile compiler:testCompile surefire:test -Dtest=PetControllerTests)",
+      "Bash(mvn compiler:compile compiler:testCompile resources:resources surefire:test -Dtest=PetControllerTests)"
+    ]
+  }
+}

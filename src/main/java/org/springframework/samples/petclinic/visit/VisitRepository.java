@@ -43,4 +43,10 @@ public interface VisitRepository extends Repository<Visit, Integer> {
 
 	List<Visit> findByPetId(Integer petId);
 
+	/**
+	 * Delete all {@link Visit}s for a given pet.
+	 * @param petId the pet id to delete visits for
+	 */
+	void deleteByPetId(Integer petId);
+
 }

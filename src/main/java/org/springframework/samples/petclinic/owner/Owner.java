@@ -111,6 +111,15 @@ public class Owner extends Person {
 	}
 
 	/**
+	 * Remove a {@link Pet} from this owner's collection.
+	 * @param pet the pet to remove
+	 */
+	public void removePet(Pet pet) {
+		getPetsInternal().remove(pet);
+		pet.setOwner(null);
+	}
+
+	/**
 	 * Return the Pet with the given name, or null if none found for this Owner.
 	 * @param name to test
 	 * @return true if pet name is already in use

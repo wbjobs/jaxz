@@ -71,6 +71,15 @@
               <td><a
                 th:href="@{{ownerId}/pets/{petId}/visits/new(ownerId=${owner.id},petId=${pet.id})}">Add
                   Visit</a></td>
+              <td>
+                <form th:action="@{{ownerId}/pets/{petId}/delete(ownerId=${owner.id},petId=${pet.id})}"
+                      method="post"
+                      onsubmit="return confirm('确定要删除宠物 ' + '${pet.name}' + ' 及其所有就诊记录吗？');"
+                      style="display:inline;">
+                  <button type="submit" class="btn btn-link" style="padding:0;color:#d9534f;">Delete
+                    Pet</button>
+                </form>
+              </td>
             </tr>
           </table>
         </td>

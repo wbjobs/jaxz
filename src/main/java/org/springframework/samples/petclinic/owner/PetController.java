@@ -15,7 +15,9 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
@@ -40,9 +42,12 @@ class PetController {
 
 	private final OwnerRepository owners;
 
-	public PetController(PetRepository pets, OwnerRepository owners) {
+	private final VisitRepository visits;
+
+	public PetController(PetRepository pets, OwnerRepository owners, VisitRepository visits) {
 		this.pets = pets;
 		this.owners = owners;
+		this.visits = visits;
 	}
 
 	@ModelAttribute("types")
@@ -108,6 +113,18 @@ class PetController {
 			this.pets.save(pet);
 			return "redirect:/owners/{ownerId}";
 		}
+	}
+
+	@PostMapping("/pets/{petId}/delete")
+	@Transactional
+	public String deletePet(@PathVariable("petId") int petId, Owner owner) {
+		Pet pet = this.pets.findById(petId);
+		if (pet != null && pet.getOwner() != null && pet.getOwner().getId().equals(owner.getId())) {
+			this.visits.deleteByPetId(petId);
+			owner.removePet(pet);
+			this.pets.delete(pet);
+		}
+		return "redirect:/owners/{ownerId}";
 	}
 
 }
