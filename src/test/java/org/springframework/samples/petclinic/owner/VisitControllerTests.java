@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -41,6 +42,8 @@ class VisitControllerTests {
 
 	private static final int TEST_PET_ID = 1;
 
+	private static final int TEST_VISIT_ID = 1;
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -53,6 +56,7 @@ class VisitControllerTests {
 	@BeforeEach
 	void init() {
 		given(this.pets.findById(TEST_PET_ID)).willReturn(new Pet());
+		given(this.visits.findById(TEST_VISIT_ID)).willReturn(new Visit());
 	}
 
 	@Test
@@ -71,6 +75,27 @@ class VisitControllerTests {
 	@Test
 	void testProcessNewVisitFormHasErrors() throws Exception {
 		mockMvc.perform(post("/owners/*/pets/{petId}/visits/new", TEST_PET_ID).param("name", "George"))
+				.andExpect(model().attributeHasErrors("visit")).andExpect(status().isOk())
+				.andExpect(view().name("pets/createOrUpdateVisitForm"));
+	}
+
+	@Test
+	void testInitUpdateVisitForm() throws Exception {
+		mockMvc.perform(get("/owners/*/pets/{petId}/visits/{visitId}/edit", TEST_PET_ID, TEST_VISIT_ID))
+				.andExpect(status().isOk()).andExpect(model().attributeExists("visit"))
+				.andExpect(view().name("pets/createOrUpdateVisitForm"));
+	}
+
+	@Test
+	void testProcessUpdateVisitFormSuccess() throws Exception {
+		mockMvc.perform(post("/owners/*/pets/{petId}/visits/{visitId}/edit", TEST_PET_ID, TEST_VISIT_ID)
+				.param("description", "Updated Description")).andExpect(status().is3xxRedirection())
+				.andExpect(view().name("redirect:/owners/{ownerId}"));
+	}
+
+	@Test
+	void testProcessUpdateVisitFormHasErrors() throws Exception {
+		mockMvc.perform(post("/owners/*/pets/{petId}/visits/{visitId}/edit", TEST_PET_ID, TEST_VISIT_ID))
 				.andExpect(model().attributeHasErrors("visit")).andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdateVisitForm"));
 	}

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q -Dtest=VisitControllerTests,PetControllerTests test)",
+      "Bash(mvn -version)",
+      "Bash(mvn -o -q -Dtest=VisitControllerTests,PetControllerTests test)"
+    ]
+  }
+}
