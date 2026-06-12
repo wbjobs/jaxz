@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q spring-javaformat:apply)",
+      "Bash(./mvnw -Dtest=PetTypeControllerTests test)",
+      "Bash(mvn -v)",
+      "Bash(mvn -o -q compiler:compile compiler:testCompile surefire:test -Dtest=PetTypeControllerTests)",
+      "Bash(grep -iA4 \"<mirror>\")",
+      "Bash(mvn spring-javaformat:apply)",
+      "Bash(mvn compiler:compile compiler:testCompile surefire:test -Dtest=PetTypeControllerTests)",
+      "Bash(mvn resources:resources compiler:compile compiler:testCompile surefire:test -Dtest=PetTypeControllerTests)",
+      "Bash(mvn surefire:test -Dtest=OwnerControllerTests,VetControllerTests)"
+    ]
+  }
+}

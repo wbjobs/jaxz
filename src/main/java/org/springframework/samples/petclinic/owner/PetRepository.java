@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -41,6 +42,15 @@ public interface PetRepository extends Repository<Pet, Integer> {
 	@Query("SELECT ptype FROM PetType ptype ORDER BY ptype.name")
 	@Transactional(readOnly = true)
 	List<PetType> findPetTypes();
+
+	/**
+	 * Count how many {@link Pet}s reference the given {@link PetType}.
+	 * @param typeId the id of the {@link PetType}
+	 * @return the number of pets referencing the type
+	 */
+	@Query("SELECT COUNT(pet) FROM Pet pet WHERE pet.type.id = :typeId")
+	@Transactional(readOnly = true)
+	int countPetsByTypeId(@Param("typeId") Integer typeId);
 
 	/**
 	 * Retrieve a {@link Pet} from the data store by id.
