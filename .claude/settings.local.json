@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(/tmp/write_plan2.py:*)",
+      "Bash(/tmp/write_plan3.py:*)",
+      "Bash(/tmp/write_plan5.py:*)",
+      "Bash(/tmp/write_plan6.py:*)",
+      "Bash(/tmp/write_plan7.py:*)",
+      "Bash(./mvnw test:*)",
+      "Bash(where mvn:*)",
+      "Bash(mvn test:*)",
+      "Bash(mvn spring-javaformat:apply)"
+    ]
+  }
+}
