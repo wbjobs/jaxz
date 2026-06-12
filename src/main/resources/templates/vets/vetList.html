@@ -12,14 +12,25 @@
       <tr>
         <th>Name</th>
         <th>Specialties</th>
+        <th>Today</th>
       </tr>
     </thead>
     <tbody>
       <tr th:each="vet : ${vets.vetList}">
-        <td th:text="${vet.firstName + ' ' + vet.lastName}"></td>
+        <td>
+          <span th:text="${vet.firstName + ' ' + vet.lastName}"></span>
+          <span th:if="${vet.workingToday}" class="label label-success">
+            <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+            值班中
+          </span>
+        </td>
         <td><span th:each="specialty : ${vet.specialties}"
           th:text="${specialty.name + ' '}" /> <span
           th:if="${vet.nrOfSpecialties == 0}">none</span></td>
+        <td>
+          <span th:if="${vet.workingToday}" class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+          <span th:unless="${vet.workingToday}" class="glyphicon glyphicon-remove text-muted" aria-hidden="true"></span>
+        </td>
       </tr>
     </tbody>
   </table>

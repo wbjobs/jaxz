@@ -17,10 +17,13 @@
 package org.springframework.samples.petclinic.vet;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -46,9 +49,11 @@ class VetControllerTests {
 	@MockBean
 	private VetRepository vets;
 
+	private Vet james;
+
 	@BeforeEach
 	void setup() {
-		Vet james = new Vet();
+		james = new Vet();
 		james.setFirstName("James");
 		james.setLastName("Carter");
 		james.setId(1);
@@ -75,6 +80,28 @@ class VetControllerTests {
 				.andExpect(status().isOk());
 		actions.andExpect(content().contentType(MediaType.APPLICATION_JSON))
 				.andExpect(jsonPath("$.vetList[0].id").value(1));
+	}
+
+	@Test
+	void testShowScheduleList() throws Exception {
+		mockMvc.perform(get("/vets/schedules")).andExpect(status().isOk()).andExpect(model().attributeExists("vets"))
+				.andExpect(view().name("vets/scheduleList"));
+	}
+
+	@Test
+	void testInitScheduleForm() throws Exception {
+		given(this.vets.findById(1)).willReturn(james);
+		mockMvc.perform(get("/vets/1/schedules/edit")).andExpect(status().isOk())
+				.andExpect(model().attributeExists("vet")).andExpect(model().attributeExists("allDays"))
+				.andExpect(view().name("vets/scheduleForm"));
+	}
+
+	@Test
+	void testProcessScheduleForm() throws Exception {
+		given(this.vets.findById(1)).willReturn(james);
+		mockMvc.perform(post("/vets/1/schedules/edit").param("workDays", "1", "3", "5"))
+				.andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/vets/schedules"));
+		verify(this.vets).save(james);
 	}
 
 }

@@ -16,11 +16,15 @@
 package org.springframework.samples.petclinic.vet;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.persistence.CollectionTable;
+import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.JoinColumn;
@@ -32,6 +36,8 @@ import javax.xml.bind.annotation.XmlElement;
 import org.springframework.beans.support.MutableSortDefinition;
 import org.springframework.beans.support.PropertyComparator;
 import org.springframework.samples.petclinic.model.Person;
+
+import java.time.DayOfWeek;
 
 /**
  * Simple JavaBean domain object representing a veterinarian.
@@ -74,6 +80,49 @@ public class Vet extends Person {
 
 	public void addSpecialty(Specialty specialty) {
 		getSpecialtiesInternal().add(specialty);
+	}
+
+	private static final List<String> DAY_NAMES = Arrays.asList("周一", "周二", "周三", "周四", "周五", "周六", "周日");
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "vet_schedules", joinColumns = @JoinColumn(name = "vet_id"))
+	@Column(name = "day_of_week")
+	private Set<Integer> workDays;
+
+	protected Set<Integer> getWorkDaysInternal() {
+		if (this.workDays == null) {
+			this.workDays = new HashSet<>();
+		}
+		return this.workDays;
+	}
+
+	protected void setWorkDaysInternal(Set<Integer> workDays) {
+		this.workDays = workDays;
+	}
+
+	public List<Integer> getWorkDays() {
+		List<Integer> sorted = new ArrayList<>(getWorkDaysInternal());
+		Collections.sort(sorted);
+		return Collections.unmodifiableList(sorted);
+	}
+
+	public List<String> getWorkDayNames() {
+		List<String> names = new ArrayList<>();
+		for (Integer day : getWorkDays()) {
+			if (day >= 1 && day <= 7) {
+				names.add(DAY_NAMES.get(day - 1));
+			}
+		}
+		return names;
+	}
+
+	public boolean isWorkingToday() {
+		int today = DayOfWeek.from(java.time.LocalDate.now()).getValue();
+		return getWorkDaysInternal().contains(today);
+	}
+
+	public void setWorkDays(List<Integer> days) {
+		this.workDays = new HashSet<>(days);
 	}
 
 }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout (~{::body},'schedules')}">
+
+<body>
+
+  <h2>
+    Schedule for
+    <span th:text="${vet.firstName + ' ' + vet.lastName}"></span>
+  </h2>
+
+  <form class="form-horizontal" id="schedule-form" method="post">
+    <div class="form-group">
+      <label class="col-sm-2 control-label">Name</label>
+      <div class="col-sm-10">
+        <p class="form-control-static" th:text="${vet.firstName + ' ' + vet.lastName}"></p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="col-sm-2 control-label">Work Days</label>
+      <div class="col-sm-10">
+        <div class="checkbox" th:each="day : ${allDays}">
+          <label>
+            <input type="checkbox" name="workDays" th:value="${day}"
+              th:checked="${vet.workDays.contains(day)}" />
+            <span th:switch="${day}">
+              <span th:case="1">Monday</span>
+              <span th:case="2">Tuesday</span>
+              <span th:case="3">Wednesday</span>
+              <span th:case="4">Thursday</span>
+              <span th:case="5">Friday</span>
+              <span th:case="6">Saturday</span>
+              <span th:case="7">Sunday</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button class="btn btn-default" type="submit">Save Schedule</button>
+      </div>
+    </div>
+  </form>
+
+</body>
+</html>

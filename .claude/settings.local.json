@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw compile:*)",
+      "Bash(where mvn:*)",
+      "Bash(mvn compile:*)",
+      "Bash(mvn spring-javaformat:apply -q)",
+      "Bash(mvn test:*)"
+    ]
+  }
+}

@@ -43,4 +43,18 @@ public interface VetRepository extends Repository<Vet, Integer> {
 	@Cacheable("vets")
 	Collection<Vet> findAll() throws DataAccessException;
 
+	/**
+	 * Retrieve a <code>Vet</code> from the data store by id.
+	 * @param id the id to search for
+	 * @return the <code>Vet</code> if found
+	 */
+	@Transactional(readOnly = true)
+	Vet findById(int id);
+
+	/**
+	 * Save a <code>Vet</code> to the data store, either inserting or updating it.
+	 * @param vet the <code>Vet</code> to save
+	 */
+	void save(Vet vet);
+
 }

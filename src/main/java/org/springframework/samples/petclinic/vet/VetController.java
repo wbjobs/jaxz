@@ -16,9 +16,15 @@
 package org.springframework.samples.petclinic.vet;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -53,6 +59,35 @@ class VetController {
 		Vets vets = new Vets();
 		vets.getVetList().addAll(this.vets.findAll());
 		return vets;
+	}
+
+	@GetMapping("/vets/schedules")
+	public String showScheduleList(Map<String, Object> model) {
+		Vets vets = new Vets();
+		vets.getVetList().addAll(this.vets.findAll());
+		model.put("vets", vets);
+		return "vets/scheduleList";
+	}
+
+	@GetMapping("/vets/{vetId}/schedules/edit")
+	public String initScheduleForm(@PathVariable("vetId") int vetId, Model model) {
+		Vet vet = this.vets.findById(vetId);
+		model.addAttribute("vet", vet);
+		List<Integer> allDays = new ArrayList<>();
+		for (int i = 1; i <= 7; i++) {
+			allDays.add(i);
+		}
+		model.addAttribute("allDays", allDays);
+		return "vets/scheduleForm";
+	}
+
+	@PostMapping("/vets/{vetId}/schedules/edit")
+	public String processScheduleForm(@PathVariable("vetId") int vetId,
+			@RequestParam(value = "workDays", required = false) List<Integer> workDays) {
+		Vet vet = this.vets.findById(vetId);
+		vet.setWorkDays(workDays != null ? workDays : new ArrayList<>());
+		this.vets.save(vet);
+		return "redirect:/vets/schedules";
 	}
 
 }
