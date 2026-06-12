@@ -23,11 +23,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -41,6 +44,10 @@ class VisitControllerTests {
 
 	private static final int TEST_PET_ID = 1;
 
+	private static final int TEST_VISIT_ID = 1;
+
+	private static final int TEST_OWNER_ID = 1;
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -53,6 +60,11 @@ class VisitControllerTests {
 	@BeforeEach
 	void init() {
 		given(this.pets.findById(TEST_PET_ID)).willReturn(new Pet());
+		Visit visit = new Visit();
+		visit.setId(TEST_VISIT_ID);
+		visit.setDate(LocalDate.of(2025, 1, 15));
+		visit.setDescription("Test visit");
+		given(this.visits.findById(TEST_VISIT_ID)).willReturn(visit);
 	}
 
 	@Test
@@ -71,6 +83,31 @@ class VisitControllerTests {
 	@Test
 	void testProcessNewVisitFormHasErrors() throws Exception {
 		mockMvc.perform(post("/owners/*/pets/{petId}/visits/new", TEST_PET_ID).param("name", "George"))
+				.andExpect(model().attributeHasErrors("visit")).andExpect(status().isOk())
+				.andExpect(view().name("pets/createOrUpdateVisitForm"));
+	}
+
+	@Test
+	void testInitEditVisitForm() throws Exception {
+		mockMvc.perform(
+				get("/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit", TEST_OWNER_ID, TEST_PET_ID, TEST_VISIT_ID))
+				.andExpect(status().isOk()).andExpect(view().name("pets/createOrUpdateVisitForm"))
+				.andExpect(model().attributeExists("visit"));
+	}
+
+	@Test
+	void testProcessEditVisitFormSuccess() throws Exception {
+		mockMvc.perform(
+				post("/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit", TEST_OWNER_ID, TEST_PET_ID, TEST_VISIT_ID)
+						.param("date", "2025-03-01").param("description", "Updated Description"))
+				.andExpect(status().is3xxRedirection()).andExpect(view().name("redirect:/owners/{ownerId}"));
+	}
+
+	@Test
+	void testProcessEditVisitFormHasErrors() throws Exception {
+		mockMvc.perform(
+				post("/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit", TEST_OWNER_ID, TEST_PET_ID, TEST_VISIT_ID)
+						.param("date", "2025-03-01"))
 				.andExpect(model().attributeHasErrors("visit")).andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdateVisitForm"));
 	}

@@ -55,11 +55,8 @@ class VisitController {
 	}
 
 	/**
-	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
-	 * we always have fresh data - Since we do not use the session scope, make sure that
-	 * Pet object always has an id (Even though id is not part of the form fields)
-	 * @param petId
-	 * @return Pet
+	 * Called before each @RequestMapping annotated method. Loads the pet and its visits,
+	 * and creates a new Visit for the create flow.
 	 */
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("petId") int petId, Map<String, Object> model) {
@@ -71,13 +68,20 @@ class VisitController {
 		return visit;
 	}
 
-	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is called
+	private Pet loadPet(int petId, Map<String, Object> model) {
+		Pet pet = this.pets.findById(petId);
+		pet.setVisitsInternal(this.visits.findByPetId(petId));
+		model.put("pet", pet);
+		return pet;
+	}
+
+	// ==================== Create ====================
+
 	@GetMapping("/owners/*/pets/{petId}/visits/new")
 	public String initNewVisitForm(@PathVariable("petId") int petId, Map<String, Object> model) {
 		return "pets/createOrUpdateVisitForm";
 	}
 
-	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String processNewVisitForm(@Valid Visit visit, BindingResult result) {
 		if (result.hasErrors()) {
@@ -87,6 +91,30 @@ class VisitController {
 			this.visits.save(visit);
 			return "redirect:/owners/{ownerId}";
 		}
+	}
+
+	// ==================== Edit ====================
+
+	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit")
+	public String initEditVisitForm(@PathVariable("petId") int petId, @PathVariable("visitId") int visitId,
+			Map<String, Object> model) {
+		loadPet(petId, model);
+		Visit visit = this.visits.findById(visitId);
+		model.put("visit", visit);
+		return "pets/createOrUpdateVisitForm";
+	}
+
+	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit")
+	public String processEditVisitForm(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
+			@PathVariable("visitId") int visitId, @Valid Visit visit, BindingResult result, Map<String, Object> model) {
+		if (result.hasErrors()) {
+			loadPet(petId, model);
+			return "pets/createOrUpdateVisitForm";
+		}
+		visit.setId(visitId);
+		visit.setPetId(petId);
+		this.visits.save(visit);
+		return "redirect:/owners/{ownerId}";
 	}
 
 }
