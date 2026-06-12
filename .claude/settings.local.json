@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q -Dtest=PetControllerTests test)",
+      "Bash(mvn -v)",
+      "Bash(echo \"JAVA_HOME=$JAVA_HOME\")",
+      "Read(//d/developSoftWare/Java/jdk1.8.0_111/bin/**)",
+      "Bash(mvn -o -Dtest=PetControllerTests test)",
+      "Bash(timeout 280 mvn -Dtest=PetControllerTests -DfailIfNoTests=false test)",
+      "Bash(mvn -B --no-transfer-progress -Dtest=PetControllerTests -DfailIfNoTests=false test)",
+      "Bash(mvn -B --no-transfer-progress spring-javaformat:apply)",
+      "Bash(mvn -B --no-transfer-progress -Dmaven.gitcommitid.skip=true -Dgit.skip=true -Dtest=PetControllerTests -DfailIfNoTests=false test)",
+      "Bash(mvn -B --no-transfer-progress -Dmaven.gitcommitid.skip=true -Dgit.skip=true test)"
+    ]
+  }
+}

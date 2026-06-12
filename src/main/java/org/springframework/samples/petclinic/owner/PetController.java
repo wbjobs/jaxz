@@ -15,7 +15,9 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
@@ -40,9 +42,12 @@ class PetController {
 
 	private final OwnerRepository owners;
 
-	public PetController(PetRepository pets, OwnerRepository owners) {
+	private final VisitRepository visits;
+
+	public PetController(PetRepository pets, OwnerRepository owners, VisitRepository visits) {
 		this.pets = pets;
 		this.owners = owners;
+		this.visits = visits;
 	}
 
 	@ModelAttribute("types")
@@ -108,6 +113,23 @@ class PetController {
 			this.pets.save(pet);
 			return "redirect:/owners/{ownerId}";
 		}
+	}
+
+	@PostMapping("/pets/{petId}/delete")
+	@Transactional
+	public String deletePet(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId) {
+		Pet pet = this.pets.findById(petId);
+		// Only delete when the pet actually belongs to this owner, so a tampered URL can
+		// never remove another owner's pet.
+		if (pet != null && pet.getOwner() != null && pet.getOwner().getId() == ownerId) {
+			// Visits reference pets via a FK with no ON DELETE CASCADE, and Pet#visits is
+			// @Transient (no JPA cascade), so the visits must be removed explicitly
+			// before
+			// the pet. The @Transactional boundary keeps both deletes atomic.
+			this.visits.deleteByPetId(petId);
+			this.pets.delete(pet);
+		}
+		return "redirect:/owners/{ownerId}";
 	}
 
 }

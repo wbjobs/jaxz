@@ -56,4 +56,10 @@ public interface PetRepository extends Repository<Pet, Integer> {
 	 */
 	void save(Pet pet);
 
+	/**
+	 * Delete a {@link Pet} from the data store.
+	 * @param pet the {@link Pet} to delete
+	 */
+	void delete(Pet pet);
+
 }

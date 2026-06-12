@@ -18,8 +18,12 @@ package org.springframework.samples.petclinic.visit;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.samples.petclinic.model.BaseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Repository class for <code>Visit</code> domain objects All method names are compliant
@@ -42,5 +46,16 @@ public interface VisitRepository extends Repository<Visit, Integer> {
 	void save(Visit visit) throws DataAccessException;
 
 	List<Visit> findByPetId(Integer petId);
+
+	/**
+	 * Delete all {@link Visit}s belonging to the given pet. The query is scoped by
+	 * {@code petId} so it only ever removes that single pet's visits and never touches
+	 * another pet's data.
+	 * @param petId the id of the pet whose visits should be removed
+	 */
+	@Modifying
+	@Transactional
+	@Query("DELETE FROM Visit visit WHERE visit.petId = :petId")
+	void deleteByPetId(@Param("petId") Integer petId);
 
 }

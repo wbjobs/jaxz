@@ -16,7 +16,11 @@
 
 package org.springframework.samples.petclinic.owner;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -31,6 +35,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -54,6 +59,9 @@ class PetControllerTests {
 
 	@MockBean
 	private OwnerRepository owners;
+
+	@MockBean
+	private VisitRepository visits;
 
 	@BeforeEach
 	void setup() {
@@ -108,6 +116,40 @@ class PetControllerTests {
 				.param("birthDate", "2015/02/12")).andExpect(model().attributeHasNoErrors("owner"))
 				.andExpect(model().attributeHasErrors("pet")).andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
+	}
+
+	@Test
+	void testProcessDeletePetSuccess() throws Exception {
+		Owner owner = new Owner();
+		owner.setId(TEST_OWNER_ID);
+		Pet pet = new Pet();
+		pet.setId(TEST_PET_ID);
+		owner.addPet(pet);
+		given(this.pets.findById(TEST_PET_ID)).willReturn(pet);
+
+		mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/delete", TEST_OWNER_ID, TEST_PET_ID))
+				.andExpect(status().is3xxRedirection()).andExpect(view().name("redirect:/owners/{ownerId}"));
+
+		// Visits must be cleaned up together with the pet so none are left orphaned.
+		verify(this.visits).deleteByPetId(TEST_PET_ID);
+		verify(this.pets).delete(pet);
+	}
+
+	@Test
+	void testProcessDeletePetDoesNothingWhenPetBelongsToAnotherOwner() throws Exception {
+		Owner otherOwner = new Owner();
+		otherOwner.setId(TEST_OWNER_ID + 1);
+		Pet pet = new Pet();
+		pet.setId(TEST_PET_ID);
+		otherOwner.addPet(pet);
+		given(this.pets.findById(TEST_PET_ID)).willReturn(pet);
+
+		mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/delete", TEST_OWNER_ID, TEST_PET_ID))
+				.andExpect(status().is3xxRedirection()).andExpect(view().name("redirect:/owners/{ownerId}"));
+
+		// The pet is not owned by TEST_OWNER_ID, so nothing must be deleted.
+		verify(this.visits, never()).deleteByPetId(anyInt());
+		verify(this.pets, never()).delete(any(Pet.class));
 	}
 
 }
