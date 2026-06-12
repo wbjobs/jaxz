@@ -16,8 +16,10 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -26,12 +28,14 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotEmpty;
 
 import org.springframework.beans.support.MutableSortDefinition;
 import org.springframework.beans.support.PropertyComparator;
 import org.springframework.core.style.ToStringCreator;
+import org.springframework.samples.petclinic.contact.ContactRecord;
 import org.springframework.samples.petclinic.model.Person;
 
 /**
@@ -61,6 +65,9 @@ public class Owner extends Person {
 
 	@OneToMany(cascade = CascadeType.ALL, mappedBy = "owner")
 	private Set<Pet> pets;
+
+	@Transient
+	private Set<ContactRecord> contactRecords = new LinkedHashSet<>();
 
 	public String getAddress() {
 		return this.address;
@@ -108,6 +115,23 @@ public class Owner extends Person {
 			getPetsInternal().add(pet);
 		}
 		pet.setOwner(this);
+	}
+
+	protected Set<ContactRecord> getContactRecordsInternal() {
+		if (this.contactRecords == null) {
+			this.contactRecords = new HashSet<>();
+		}
+		return this.contactRecords;
+	}
+
+	protected void setContactRecordsInternal(Collection<ContactRecord> contactRecords) {
+		this.contactRecords = new LinkedHashSet<>(contactRecords);
+	}
+
+	public List<ContactRecord> getContactRecords() {
+		List<ContactRecord> sortedContactRecords = new ArrayList<>(getContactRecordsInternal());
+		PropertyComparator.sort(sortedContactRecords, new MutableSortDefinition("date", false, false));
+		return Collections.unmodifiableList(sortedContactRecords);
 	}
 
 	/**

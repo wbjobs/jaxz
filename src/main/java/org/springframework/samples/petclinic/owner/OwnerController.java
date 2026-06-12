@@ -15,6 +15,8 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.samples.petclinic.contact.ContactRecord;
+import org.springframework.samples.petclinic.contact.ContactRecordRepository;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -45,9 +47,13 @@ class OwnerController {
 
 	private VisitRepository visits;
 
-	public OwnerController(OwnerRepository clinicService, VisitRepository visits) {
+	private final ContactRecordRepository contactRecords;
+
+	public OwnerController(OwnerRepository clinicService, VisitRepository visits,
+			ContactRecordRepository contactRecords) {
 		this.owners = clinicService;
 		this.visits = visits;
+		this.contactRecords = contactRecords;
 	}
 
 	@InitBinder
@@ -138,7 +144,9 @@ class OwnerController {
 		for (Pet pet : owner.getPets()) {
 			pet.setVisitsInternal(visits.findByPetId(pet.getId()));
 		}
+		owner.setContactRecordsInternal(this.contactRecords.findByOwnerId(ownerId));
 		mav.addObject(owner);
+		mav.addObject("contactRecord", new ContactRecord());
 		return mav;
 	}
 

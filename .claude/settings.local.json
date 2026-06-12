@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q spring-javaformat:apply)",
+      "Bash(mvn -version)",
+      "Bash(mvn -o -q spring-javaformat:apply)",
+      "Bash(mvn -o test)",
+      "Bash(mvn -o test -Dmaven.gitcommitid.skip=true)",
+      "Bash(mvn -o spring-javaformat:validate jacoco:prepare-agent resources:resources compiler:compile resources:testResources compiler:testCompile surefire:test -Dmaven.gitcommitid.skip=true)"
+    ]
+  }
+}
