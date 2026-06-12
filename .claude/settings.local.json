@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q test -Dtest=PetclinicIntegrationTests)",
+      "Bash(mvn -v)",
+      "Bash(mvn -o test -Dtest=PetclinicIntegrationTests)"
+    ]
+  }
+}

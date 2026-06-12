@@ -15,11 +15,15 @@
  */
 package org.springframework.samples.petclinic.visit;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.samples.petclinic.model.BaseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Repository class for <code>Visit</code> domain objects All method names are compliant
@@ -42,5 +46,15 @@ public interface VisitRepository extends Repository<Visit, Integer> {
 	void save(Visit visit) throws DataAccessException;
 
 	List<Visit> findByPetId(Integer petId);
+
+	/**
+	 * Retrieve the {@link Visit}s scheduled for the given date, enriched with the pet name
+	 * and owner name, ordered by visit date.
+	 * @param date the visit date to search for
+	 * @return a List of {@link VisitInfo} (empty if none found)
+	 */
+	@Query("SELECT new org.springframework.samples.petclinic.visit.VisitInfo(p.name, p.owner.firstName, p.owner.lastName, v.description) FROM Visit v, Pet p WHERE v.petId = p.id AND v.date = :date ORDER BY v.date, v.id")
+	@Transactional(readOnly = true)
+	List<VisitInfo> findVisitInfoByDate(@Param("date") LocalDate date);
 
 }

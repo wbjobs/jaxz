@@ -16,14 +16,25 @@
 
 package org.springframework.samples.petclinic.system;
 
+import java.time.LocalDate;
+import java.util.Map;
+
+import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 class WelcomeController {
 
+	private final VisitRepository visits;
+
+	public WelcomeController(VisitRepository visits) {
+		this.visits = visits;
+	}
+
 	@GetMapping("/")
-	public String welcome() {
+	public String welcome(Map<String, Object> model) {
+		model.put("visits", this.visits.findVisitInfoByDate(LocalDate.now()));
 		return "welcome";
 	}
 
