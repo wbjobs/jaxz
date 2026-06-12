@@ -16,7 +16,12 @@
     </thead>
     <tbody>
       <tr th:each="vet : ${vets.vetList}">
-        <td th:text="${vet.firstName + ' ' + vet.lastName}"></td>
+        <td>
+          <span th:text="${vet.firstName + ' ' + vet.lastName}"></span>
+          <span th:if="${vet.isOnDuty(today)}" class="glyphicon glyphicon-ok-circle"
+            title="On duty today" aria-hidden="true"></span>
+          <span th:if="${vet.isOnDuty(today)}" class="text-muted"> (on duty today)</span>
+        </td>
         <td><span th:each="specialty : ${vet.specialties}"
           th:text="${specialty.name + ' '}" /> <span
           th:if="${vet.nrOfSpecialties == 0}">none</span></td>

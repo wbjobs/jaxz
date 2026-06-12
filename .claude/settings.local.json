@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q spring-javaformat:apply test)",
+      "Bash(mvn -v)",
+      "Read(//c/Users/61910/.m2/repository/org/springframework/boot/spring-boot-starter-parent/**)",
+      "Read(//c/Users/61910/.m2/repository/org/springframework/boot/spring-boot/**)",
+      "Read(//c/Users/61910/.m2/repository/io/**)",
+      "Bash(mvn -o -q test)",
+      "Bash(mvn -o spring-javaformat:apply test)",
+      "Bash(mvn -o test -Dmaven.gitcommitid.skip=true)"
+    ]
+  }
+}

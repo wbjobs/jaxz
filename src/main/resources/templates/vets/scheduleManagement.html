@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout (~{::body},'schedules')}">
+
+<body>
+
+  <h2>Manage Schedules</h2>
+
+  <form method="post" th:action="@{/vets/schedules}" class="form-horizontal" id="schedules-form">
+    <table id="schedules" class="table table-striped">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th class="text-center" th:each="day : ${days}" th:text="${day.value}">Mon</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="vet : ${vets.vetList}">
+          <td th:text="${vet.firstName + ' ' + vet.lastName}"></td>
+          <td class="text-center" th:each="day : ${days}">
+            <input type="checkbox" name="days" th:value="|${vet.id}_${day.key}|"
+              th:checked="${vet.isOnDuty(day.key)}" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button class="btn btn-default" type="submit">Save Schedules</button>
+      </div>
+    </div>
+  </form>
+</body>
+</html>

@@ -19,6 +19,13 @@ CREATE TABLE IF NOT EXISTS vet_specialties (
   UNIQUE (vet_id,specialty_id)
 ) engine=InnoDB;
 
+CREATE TABLE IF NOT EXISTS vet_schedules (
+  vet_id INT(4) UNSIGNED NOT NULL,
+  day_of_week INT(4) UNSIGNED NOT NULL,
+  FOREIGN KEY (vet_id) REFERENCES vets(id),
+  UNIQUE (vet_id,day_of_week)
+) engine=InnoDB;
+
 CREATE TABLE IF NOT EXISTS types (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80),

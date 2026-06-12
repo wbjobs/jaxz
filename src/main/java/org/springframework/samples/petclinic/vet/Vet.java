@@ -21,6 +21,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.persistence.CollectionTable;
+import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.JoinColumn;
@@ -28,7 +31,9 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlTransient;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.beans.support.MutableSortDefinition;
 import org.springframework.beans.support.PropertyComparator;
 import org.springframework.samples.petclinic.model.Person;
@@ -74,6 +79,45 @@ public class Vet extends Person {
 
 	public void addSpecialty(Specialty specialty) {
 		getSpecialtiesInternal().add(specialty);
+	}
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "vet_schedules", joinColumns = @JoinColumn(name = "vet_id"))
+	@Column(name = "day_of_week")
+	private Set<Integer> scheduleDays;
+
+	protected Set<Integer> getScheduleDaysInternal() {
+		if (this.scheduleDays == null) {
+			this.scheduleDays = new HashSet<>();
+		}
+		return this.scheduleDays;
+	}
+
+	protected void setScheduleDaysInternal(Set<Integer> scheduleDays) {
+		this.scheduleDays = scheduleDays;
+	}
+
+	/**
+	 * The weekdays this vet is on duty, as ISO-8601 day-of-week numbers (1 = Monday ... 7
+	 * = Sunday). Hidden from XML/JSON marshalling so the {@code /vets} representation is
+	 * unchanged.
+	 */
+	@XmlTransient
+	@JsonIgnore
+	public Set<Integer> getScheduleDays() {
+		return getScheduleDaysInternal();
+	}
+
+	public void setScheduleDays(Set<Integer> scheduleDays) {
+		setScheduleDaysInternal(scheduleDays);
+	}
+
+	public void addScheduleDay(int dayOfWeek) {
+		getScheduleDaysInternal().add(dayOfWeek);
+	}
+
+	public boolean isOnDuty(int dayOfWeek) {
+		return getScheduleDaysInternal().contains(dayOfWeek);
 	}
 
 }

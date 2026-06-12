@@ -16,7 +16,9 @@
 package org.springframework.samples.petclinic.vet;
 
 import java.util.Collection;
+import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.repository.Repository;
@@ -42,5 +44,22 @@ public interface VetRepository extends Repository<Vet, Integer> {
 	@Transactional(readOnly = true)
 	@Cacheable("vets")
 	Collection<Vet> findAll() throws DataAccessException;
+
+	/**
+	 * Retrieve a single <code>Vet</code> by id, e.g. when editing its duty schedule.
+	 * @param id the vet id to search for
+	 * @return the <code>Vet</code> if found
+	 */
+	@Transactional(readOnly = true)
+	Optional<Vet> findById(Integer id);
+
+	/**
+	 * Save a <code>Vet</code> to the data store. Evicts the cached vet list so the
+	 * veterinarians page (and its "on duty today" markers) reflect schedule changes.
+	 * @param vet the <code>Vet</code> to save
+	 * @return the saved <code>Vet</code>
+	 */
+	@CacheEvict(cacheNames = "vets", allEntries = true)
+	Vet save(Vet vet);
 
 }
