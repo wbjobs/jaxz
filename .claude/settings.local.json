@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvnw.cmd compile:*)",
+      "Bash(ls \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-5\\\\qwen-bench-jaxz-5-qwen-20260612-183935\\\\mvnw\"* \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-5\\\\qwen-bench-jaxz-5-qwen-20260612-183935\\\\*.cmd\" \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-5\\\\qwen-bench-jaxz-5-qwen-20260612-183935\\\\*.bat\")",
+      "Bash(mvn compile:*)",
+      "Bash(mvn spring-javaformat:apply -q)",
+      "Bash(mvn test:*)"
+    ]
+  }
+}

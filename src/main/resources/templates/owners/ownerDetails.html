@@ -77,7 +77,48 @@
       </tr>
   
     </table>
-  
+
+    <br />
+    <br />
+    <br />
+    <h2>联系记录</h2>
+
+    <table class="table table-striped" th:if="${!#lists.isEmpty(contactRecords)}">
+      <thead>
+        <tr>
+          <th>日期</th>
+          <th>内容</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tr th:each="record : ${contactRecords}">
+        <td th:text="${#temporals.format(record.date, 'yyyy-MM-dd')}"></td>
+        <td th:text="${record.content}"></td>
+        <td>
+          <form th:action="@{{ownerId}/contact-records/{recordId}/delete(ownerId=${owner.id},recordId=${record.id})}"
+                method="post" style="display:inline;">
+            <button type="submit" class="btn btn-default btn-xs">删除</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+
+    <p th:if="${#lists.isEmpty(contactRecords)}">暂无联系记录</p>
+
+    <h3>添加联系记录</h3>
+    <form th:object="${contactRecord}" th:action="@{{id}/contact-records/new(id=${owner.id})}"
+          class="form-horizontal" method="post">
+      <div class="form-group has-feedback">
+        <input th:replace="~{fragments/inputField :: input ('日期', 'date', 'date')}" />
+        <input th:replace="~{fragments/inputField :: input ('内容', 'content', 'text')}" />
+      </div>
+      <div class="form-group">
+        <div class="col-sm-offset-2 col-sm-10">
+          <button class="btn btn-default" type="submit">添加</button>
+        </div>
+      </div>
+    </form>
+
   </body>
 
 </html>

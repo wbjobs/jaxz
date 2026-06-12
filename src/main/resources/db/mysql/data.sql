@@ -51,3 +51,8 @@ INSERT IGNORE INTO visits VALUES (1, 7, '2010-03-04', 'rabies shot');
 INSERT IGNORE INTO visits VALUES (2, 8, '2011-03-04', 'rabies shot');
 INSERT IGNORE INTO visits VALUES (3, 8, '2009-06-04', 'neutered');
 INSERT IGNORE INTO visits VALUES (4, 7, '2008-09-04', 'spayed');
+
+INSERT IGNORE INTO contact_records VALUES (1, 1, '2024-01-15', '电话沟通宠物Leo的疫苗情况，主人确认下周预约接种');
+INSERT IGNORE INTO contact_records VALUES (2, 1, '2024-03-10', '回访Leo术后恢复情况，主人反馈恢复良好');
+INSERT IGNORE INTO contact_records VALUES (3, 2, '2024-02-20', '短信通知Basil体检报告已出，一切正常');
+INSERT IGNORE INTO contact_records VALUES (4, 3, '2024-04-05', '主人来电咨询Rosy食欲不佳问题，建议来院检查');
