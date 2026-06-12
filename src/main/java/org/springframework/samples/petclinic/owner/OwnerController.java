@@ -106,6 +106,33 @@ class OwnerController {
 		}
 	}
 
+	@GetMapping("/owners/byCity")
+	public String processFindByCityForm(Owner owner, BindingResult result, Map<String, Object> model) {
+
+		// allow parameterless GET request for /owners/byCity to return all records
+		if (owner.getCity() == null) {
+			owner.setCity(""); // empty string signifies broadest possible search
+		}
+
+		// find owners by city
+		Collection<Owner> results = this.owners.findByCity(owner.getCity());
+		if (results.isEmpty()) {
+			// no owners found
+			result.rejectValue("city", "notFound", "not found");
+			return "owners/findOwners";
+		}
+		else if (results.size() == 1) {
+			// 1 owner found
+			owner = results.iterator().next();
+			return "redirect:/owners/" + owner.getId();
+		}
+		else {
+			// multiple owners found
+			model.put("selections", results);
+			return "owners/ownersList";
+		}
+	}
+
 	@GetMapping("/owners/{ownerId}/edit")
 	public String initUpdateOwnerForm(@PathVariable("ownerId") int ownerId, Model model) {
 		Owner owner = this.owners.findById(ownerId);

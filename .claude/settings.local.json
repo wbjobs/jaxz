@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw spring-javaformat:apply -q)",
+      "Bash(./mvnw test:*)",
+      "Bash(mvn -v)",
+      "Read(//c/Users/61910/.m2/repository/**)",
+      "Read(//c/Users/61910/.m2/repository/org/springframework/boot/**)",
+      "Bash(mvn -o spring-javaformat:apply -q)",
+      "Bash(mvn -o test -Dtest=OwnerControllerTests)",
+      "Bash(mvn spring-javaformat:apply -q)",
+      "Bash(mvn test:*)"
+    ]
+  }
+}

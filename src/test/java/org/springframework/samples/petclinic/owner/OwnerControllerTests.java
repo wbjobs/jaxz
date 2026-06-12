@@ -138,6 +138,27 @@ class OwnerControllerTests {
 	}
 
 	@Test
+	void testProcessFindByCityFormSuccess() throws Exception {
+		given(this.owners.findByCity("")).willReturn(Lists.newArrayList(george, new Owner()));
+		mockMvc.perform(get("/owners/byCity")).andExpect(status().isOk()).andExpect(view().name("owners/ownersList"));
+	}
+
+	@Test
+	void testProcessFindByCityFormByCity() throws Exception {
+		given(this.owners.findByCity(george.getCity())).willReturn(Lists.newArrayList(george));
+		mockMvc.perform(get("/owners/byCity").param("city", "Madison")).andExpect(status().is3xxRedirection())
+				.andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
+	}
+
+	@Test
+	void testProcessFindByCityFormNoOwnersFound() throws Exception {
+		mockMvc.perform(get("/owners/byCity").param("city", "Unknown City")).andExpect(status().isOk())
+				.andExpect(model().attributeHasFieldErrors("owner", "city"))
+				.andExpect(model().attributeHasFieldErrorCode("owner", "city", "notFound"))
+				.andExpect(view().name("owners/findOwners"));
+	}
+
+	@Test
 	void testInitUpdateOwnerForm() throws Exception {
 		mockMvc.perform(get("/owners/{ownerId}/edit", TEST_OWNER_ID)).andExpect(status().isOk())
 				.andExpect(model().attributeExists("owner"))
