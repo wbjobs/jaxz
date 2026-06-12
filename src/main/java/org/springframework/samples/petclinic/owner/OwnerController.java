@@ -15,6 +15,10 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,9 +28,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Map;
 
@@ -140,6 +150,88 @@ class OwnerController {
 		}
 		mav.addObject(owner);
 		return mav;
+	}
+
+	/**
+	 * Export owner info, pets and visit records as a CSV file.
+	 * @param ownerId the ID of the owner to export
+	 * @return CSV file as a byte stream with proper headers
+	 */
+	@GetMapping("/owners/{ownerId}/export")
+	@ResponseBody
+	public ResponseEntity<byte[]> exportOwner(@PathVariable("ownerId") int ownerId) {
+		Owner owner = this.owners.findById(ownerId);
+		for (Pet pet : owner.getPets()) {
+			pet.setVisitsInternal(visits.findByPetId(pet.getId()));
+		}
+
+		byte[] csvBytes = buildCsv(owner);
+
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(new MediaType("text", "csv", StandardCharsets.UTF_8));
+		String encodedFileName;
+		try {
+			encodedFileName = java.net.URLEncoder.encode("主人信息.csv", "UTF-8").replace("+", "%20");
+		}
+		catch (java.io.UnsupportedEncodingException e) {
+			encodedFileName = "owner.csv";
+		}
+		headers.set("Content-Disposition", "attachment; filename*=UTF-8''" + encodedFileName);
+
+		return ResponseEntity.ok().headers(headers).body(csvBytes);
+	}
+
+	private String escapeCsv(String value) {
+		if (value == null) {
+			return "";
+		}
+		if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
+			return "\"" + value.replace("\"", "\"\"") + "\"";
+		}
+		return value;
+	}
+
+	private byte[] buildCsv(Owner owner) {
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		// UTF-8 BOM so Excel correctly recognizes Chinese characters
+		baos.write(0xEF);
+		baos.write(0xBB);
+		baos.write(0xBF);
+
+		PrintWriter writer = new PrintWriter(new OutputStreamWriter(baos, StandardCharsets.UTF_8));
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+		// CSV header
+		writer.println("类别,姓名,地址,城市,电话,宠物名称,出生日期,宠物类型,就诊日期,就诊描述");
+
+		// Owner basic info
+		writer.printf("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s%n", escapeCsv("主人信息"),
+				escapeCsv(owner.getFirstName() + " " + owner.getLastName()), escapeCsv(owner.getAddress()),
+				escapeCsv(owner.getCity()), escapeCsv(owner.getTelephone()), "", "", "", "", "");
+
+		// Pets and visits
+		for (Pet pet : owner.getPets()) {
+			String petName = escapeCsv(pet.getName());
+			String birthDate = pet.getBirthDate() != null ? pet.getBirthDate().format(dtf) : "";
+			String petType = pet.getType() != null ? escapeCsv(pet.getType().getName()) : "";
+
+			Collection<Visit> petVisits = pet.getVisits();
+			if (petVisits == null || petVisits.isEmpty()) {
+				writer.printf("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s%n", escapeCsv("宠物信息"), "", "", "", "", petName, birthDate,
+						petType, "", "");
+			}
+			else {
+				for (Visit visit : petVisits) {
+					String visitDate = visit.getDate() != null ? visit.getDate().format(dtf) : "";
+					String description = escapeCsv(visit.getDescription());
+					writer.printf("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s%n", escapeCsv("就诊记录"), "", "", "", "", petName,
+							birthDate, petType, visitDate, description);
+				}
+			}
+		}
+
+		writer.flush();
+		return baos.toByteArray();
 	}
 
 }
