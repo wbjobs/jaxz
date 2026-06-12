@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvnw.cmd test:*)",
+      "Bash(ls \"E:\\\\claudeCoding\\\\my-worktrees\\\\jaxz-2\\\\qwen-bench-jaxz-2-qwen-20260612-183935\\\\mvnw\"*)",
+      "Bash(mvn test:*)"
+    ]
+  }
+}

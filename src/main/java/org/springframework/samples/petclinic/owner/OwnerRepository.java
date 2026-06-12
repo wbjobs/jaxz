@@ -47,6 +47,17 @@ public interface OwnerRepository extends Repository<Owner, Integer> {
 	Collection<Owner> findByLastName(@Param("lastName") String lastName);
 
 	/**
+	 * Retrieve {@link Owner}s from the data store by city, returning all owners whose
+	 * city <i>starts</i> with the given name.
+	 * @param city Value to search for
+	 * @return a Collection of matching {@link Owner}s (or an empty Collection if none
+	 * found)
+	 */
+	@Query("SELECT DISTINCT owner FROM Owner owner left join fetch owner.pets WHERE owner.city LIKE :city%")
+	@Transactional(readOnly = true)
+	Collection<Owner> findByCity(@Param("city") String city);
+
+	/**
 	 * Retrieve an {@link Owner} from the data store by id.
 	 * @param id the id to search for
 	 * @return the {@link Owner} if found

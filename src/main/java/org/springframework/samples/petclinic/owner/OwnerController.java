@@ -82,19 +82,31 @@ class OwnerController {
 	@GetMapping("/owners")
 	public String processFindForm(Owner owner, BindingResult result, Map<String, Object> model) {
 
-		// allow parameterless GET request for /owners to return all records
-		if (owner.getLastName() == null) {
-			owner.setLastName(""); // empty string signifies broadest possible search
+		Collection<Owner> results;
+
+		if (owner.getCity() != null && !owner.getCity().isEmpty()) {
+			// find owners by city
+			results = this.owners.findByCity(owner.getCity());
+			if (results.isEmpty()) {
+				result.rejectValue("city", "notFound", "not found");
+				return "owners/findOwners";
+			}
+		}
+		else {
+			// allow parameterless GET request for /owners to return all records
+			if (owner.getLastName() == null) {
+				owner.setLastName(""); // empty string signifies broadest possible search
+			}
+
+			// find owners by last name
+			results = this.owners.findByLastName(owner.getLastName());
+			if (results.isEmpty()) {
+				result.rejectValue("lastName", "notFound", "not found");
+				return "owners/findOwners";
+			}
 		}
 
-		// find owners by last name
-		Collection<Owner> results = this.owners.findByLastName(owner.getLastName());
-		if (results.isEmpty()) {
-			// no owners found
-			result.rejectValue("lastName", "notFound", "not found");
-			return "owners/findOwners";
-		}
-		else if (results.size() == 1) {
+		if (results.size() == 1) {
 			// 1 owner found
 			owner = results.iterator().next();
 			return "redirect:/owners/" + owner.getId();
